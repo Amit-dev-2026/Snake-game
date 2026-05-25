@@ -2,7 +2,7 @@
 <html>
 <head>
   <title>Snake Game by Amit</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <style>
     body {
       text-align: center;
@@ -11,10 +11,12 @@
       font-family: Arial;
       margin: 0;
       padding: 20px;
+      overscroll-behavior: none;
     }
     canvas {
       border: 2px solid white;
       background: black;
+      touch-action: none;
     }
     h1 { color: #4CAF50; }
   </style>
@@ -23,7 +25,7 @@
   <h1>🐍 Snake Game 🐍</h1>
   <p>Score: <span id="score">0</span></p>
   <canvas id="game" width="400" height="400"></canvas>
-  <p>Made by Amit Singh</p>
+  <p>Made by Amit Singh | Swipe to move</p>
 
   <script>
     const canvas = document.getElementById('game');
@@ -100,28 +102,35 @@
       if (e.key === 'ArrowRight' && dx === 0) { dx = 20; dy = 0; }
     });
 
-    // Mobile controls
+    // Mobile controls FIXED
     let touchStartX = 0, touchStartY = 0;
     canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
-    });
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
     canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
       let touchEndX = e.changedTouches[0].clientX;
       let touchEndY = e.changedTouches[0].clientY;
       let diffX = touchEndX - touchStartX;
       let diffY = touchEndY - touchStartY;
 
       if (Math.abs(diffX) > Math.abs(diffY)) {
-        if (diffX > 0 && dx === 0) { dx = 20; dy = 0; }
-        else if (diffX < 0 && dx === 0) { dx = -20; dy = 0; }
+        if (diffX > 20 && dx === 0) { dx = 20; dy = 0; }
+        else if (diffX < -20 && dx === 0) { dx = -20; dy = 0; }
       } else {
-        if (diffY > 0 && dy === 0) { dx = 0; dy = 20; }
-        else if (diffY < 0 && dy === 0) { dx = 0; dy = -20; }
+        if (diffY > 20 && dy === 0) { dx = 0; dy = 20; }
+        else if (diffY < -20 && dy === 0) { dx = 0; dy = -20; }
       }
-    });
+    }, { passive: false });
 
     setInterval(gameLoop, 100);
   </script>
 </body>
-  </html>
+</html>
